@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MeetFlow AI 视频会议助手</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">MF</div>
+          <div>
+            <h1>MeetFlow</h1>
+            <p>AI 视频会议助手</p>
+          </div>
+        </div>
+
+        <button class="primary-action" id="newMeetingBtn" type="button">
+          <span>＋</span>
+          新建会议
+        </button>
+
+        <div class="sidebar-section">
+          <div class="section-label">会议列表</div>
+          <div class="meeting-list" id="meetingList"></div>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">会前准备 · 智能纪要 · 任务跟进 · 效率分析</div>
+            <h2 id="pageTitle">产品评审会</h2>
+          </div>
+          <div class="topbar-actions">
+            <button class="ghost-btn" id="loadDemoBtn" type="button">载入示例</button>
+            <button class="solid-btn" id="exportBtn" type="button">导出纪要</button>
+          </div>
+        </header>
+
+        <section class="metrics-grid" aria-label="会议效率指标">
+          <article class="metric-card">
+            <span>会议数</span>
+            <strong id="metricMeetings">0</strong>
+            <small>已创建</small>
+          </article>
+          <article class="metric-card">
+            <span>任务数</span>
+            <strong id="metricTasks">0</strong>
+            <small>AI 识别</small>
+          </article>
+          <article class="metric-card">
+            <span>完成率</span>
+            <strong id="metricDone">0%</strong>
+            <small>会后执行</small>
+          </article>
+          <article class="metric-card risk">
+            <span>风险项</span>
+            <strong id="metricRisk">0</strong>
+            <small>逾期或无负责人</small>
+          </article>
+        </section>
+
+        <nav class="tabs" aria-label="工作区">
+          <button class="tab active" data-tab="prepare" type="button">会前准备</button>
+          <button class="tab" data-tab="minutes" type="button">会议纪要</button>
+          <button class="tab" data-tab="tasks" type="button">待办跟进</button>
+          <button class="tab" data-tab="insights" type="button">数据看板</button>
+        </nav>
+
+        <section class="tab-panel active" id="preparePanel">
+          <div class="two-column">
+            <form class="editor-panel" id="meetingForm">
+              <label>
+                会议主题
+                <input id="meetingTitle" type="text" placeholder="例如：产品需求评审会" />
+              </label>
+              <label>
+                会议目标
+                <input id="meetingGoal" type="text" placeholder="例如：确定下个版本的核心范围与上线节奏" />
+              </label>
+              <label>
+                参会人
+                <input id="meetingPeople" type="text" placeholder="例如：产品、研发、设计、运营" />
+              </label>
+              <label>
+                背景资料
+                <textarea id="meetingContext" rows="9" placeholder="粘贴需求背景、上次会议遗留问题、数据指标或项目风险"></textarea>
+              </label>
+              <div class="button-row">
+                <button class="solid-btn" id="saveMeetingBtn" type="submit">保存会议</button>
+                <button class="ghost-btn" id="agendaBtn" type="button">生成会前议程</button>
+              </div>
+            </form>
+
+            <div class="output-panel">
+              <div class="panel-heading">
+                <h3>会前准备清单</h3>
+                <span id="readinessBadge">待生成</span>
+              </div>
+              <div id="agendaOutput" class="rich-output empty-state">填写会议信息后生成议程和准备清单。</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="minutesPanel">
+          <div class="two-column wide-left">
+            <div class="editor-panel">
+              <label>
+                会议转写文本
+                <textarea id="transcriptInput" rows="18" placeholder="粘贴视频会议转写内容，系统会识别结论、争议点、待办和风险"></textarea>
+              </label>
+              <div class="button-row">
+                <button class="solid-btn" id="generateMinutesBtn" type="button">生成纪要</button>
+                <button class="ghost-btn" id="clearTranscriptBtn" type="button">清空文本</button>
+              </div>
+            </div>
+
+            <div class="output-panel">
+              <div class="panel-heading">
+                <h3>结构化纪要</h3>
+                <span id="summaryBadge">未生成</span>
+              </div>
+              <div id="minutesOutput" class="rich-output empty-state">会议纪要将在这里生成。</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="tasksPanel">
+          <div class="task-toolbar">
+            <div>
+              <h3>会后行动看板</h3>
+              <p id="taskHint">从会议纪要中提取负责人、截止时间、优先级与风险。</p>
+            </div>
+            <button class="ghost-btn" id="extractTasksBtn" type="button">重新抽取任务</button>
+          </div>
+          <div class="kanban" id="kanbanBoard"></div>
+        </section>
+
+        <section class="tab-panel" id="insightsPanel">
+          <div class="insights-grid">
+            <div class="output-panel">
+              <div class="panel-heading">
+                <h3>会议质量诊断</h3>
+                <span id="qualityScore">0 分</span>
+              </div>
+              <div id="qualityOutput" class="rich-output"></div>
+            </div>
+            <div class="output-panel">
+              <div class="panel-heading">
+                <h3>任务分布</h3>
+                <span>实时</span>
+              </div>
+              <div class="bars" id="statusBars"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="meetingItemTemplate">
+      <button class="meeting-item" type="button">
+        <strong></strong>
+        <span></span>
+      </button>
+    </template>
+
+    <template id="taskCardTemplate">
+      <article class="task-card">
+        <div class="task-card-head">
+          <span class="priority"></span>
+          <button class="icon-btn" type="button" aria-label="切换状态">↻</button>
+        </div>
+        <h4></h4>
+        <dl>
+          <div><dt>负责人</dt><dd class="owner"></dd></div>
+          <div><dt>截止</dt><dd class="deadline"></dd></div>
+        </dl>
+        <p class="risk-copy"></p>
+      </article>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

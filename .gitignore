@@ -1,0 +1,6 @@
+﻿cloudflared.exe
+*.log
+*.err.log
+*-preview.png
+preview.png
+start-public-link.bat
